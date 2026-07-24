@@ -35,6 +35,34 @@ const initialTasks: Task[] = [
   },
 ];
 
+function assertNever(value: never): never {
+  throw new Error(`未定義のactionです: ${JSON.stringify(value)}`);
+}
+
+function tasksReducer(tasks: Task[], action: TaskAction): Task[] {
+  switch (action.type) {
+    case "ADD_TASK": {
+      return [...tasks, action.payload.task];
+    }
+
+    case "TOGGLE_TASK": {
+      return tasks.map((task) =>
+        task.id === action.payload.id
+          ? { ...task, isCompleted: !task.isCompleted }
+          : task,
+      );
+    }
+
+    case "DELETE_TASK": {
+      return tasks.filter((task) => task.id !== action.payload.id);
+    }
+
+    default: {
+      return assertNever(action);
+    }
+  }
+}
+
 export default function App() {
   const [inputValue, setInputValue] = useState("");
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
@@ -87,7 +115,10 @@ export default function App() {
             <p className="task-lead">今日やることを、一つずつ。</p>
           </div>
 
-          <div className="task-summary" aria-label={`未完了 ${remainingCount}件`}>
+          <div
+            className="task-summary"
+            aria-label={`未完了 ${remainingCount}件`}
+          >
             <strong>{remainingCount}</strong>
             <span>残り</span>
           </div>
@@ -142,7 +173,9 @@ export default function App() {
             ))}
           </ul>
         ) : (
-          <p className="empty-state">タスクはありません。新しく追加してみましょう。</p>
+          <p className="empty-state">
+            タスクはありません。新しく追加してみましょう。
+          </p>
         )}
 
         <footer className="task-footer">
