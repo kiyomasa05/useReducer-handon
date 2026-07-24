@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useReducer, useState } from "react";
 import type { SubmitEvent } from "react";
 import "./App.css";
 
@@ -65,7 +65,8 @@ function tasksReducer(tasks: Task[], action: TaskAction): Task[] {
 
 export default function App() {
   const [inputValue, setInputValue] = useState("");
-  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  // useReducer(更新関数,初期値)
+  const [tasks, dispatch] = useReducer(tasksReducer, initialTasks);
 
   function handleAddTask(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -82,24 +83,28 @@ export default function App() {
       isCompleted: false,
     };
 
-    setTasks((currentTasks) => [...currentTasks, newTask]);
+    // newTaskを追加して欲しいという指示
+    dispatch({
+      type: "ADD_TASK",
+      payload: { task: newTask },
+    });
     setInputValue("");
   }
 
   function handleToggleTask(targetId: string) {
-    setTasks((currentTasks) =>
-      currentTasks.map((task) =>
-        task.id === targetId
-          ? { ...task, isCompleted: !task.isCompleted }
-          : task,
-      ),
-    );
+    // taskをtoggleさせるという指示
+    dispatch({
+      type: "TOGGLE_TASK",
+      payload: { id: targetId },
+    });
   }
 
   function handleDeleteTask(targetId: string) {
-    setTasks((currentTasks) =>
-      currentTasks.filter((task) => task.id !== targetId),
-    );
+    // taskをdeleteするという指示
+    dispatch({
+      type: "DELETE_TASK",
+      payload: { id: targetId },
+    });
   }
 
   const remainingCount = tasks.filter((task) => !task.isCompleted).length;
