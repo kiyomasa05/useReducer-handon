@@ -5,19 +5,19 @@ import "./App.css";
 type Task = {
   id: string;
   title: string;
-  completed: boolean;
+  isCompleted: boolean;
 };
 
 const initialTasks: Task[] = [
   {
     id: "task-1",
     title: "useState版を作る",
-    completed: true,
+    isCompleted: true,
   },
   {
     id: "task-2",
     title: "useReducerへ書き換える",
-    completed: false,
+    isCompleted: false,
   },
 ];
 
@@ -37,7 +37,7 @@ export default function App() {
     const newTask: Task = {
       id: crypto.randomUUID(),
       title,
-      completed: false,
+      isCompleted: false,
     };
 
     setTasks((currentTasks) => [...currentTasks, newTask]);
@@ -48,7 +48,7 @@ export default function App() {
     setTasks((currentTasks) =>
       currentTasks.map((task) =>
         task.id === targetId
-          ? { ...task, completed: !task.completed }
+          ? { ...task, isCompleted: !task.isCompleted }
           : task,
       ),
     );
@@ -60,7 +60,7 @@ export default function App() {
     );
   }
 
-  const remainingCount = tasks.filter((task) => !task.completed).length;
+  const remainingCount = tasks.filter((task) => !task.isCompleted).length;
   const completedCount = tasks.length - remainingCount;
 
   return (
@@ -104,14 +104,14 @@ export default function App() {
           <ul className="task-list">
             {tasks.map((task) => (
               <li
-                className={`task-item ${task.completed ? "is-completed" : ""}`}
+                className={`task-item ${task.isCompleted ? "is-completed" : ""}`}
                 key={task.id}
               >
                 <label className="task-main">
                   <input
                     className="task-checkbox"
                     type="checkbox"
-                    checked={task.completed}
+                    checked={task.isCompleted}
                     onChange={() => handleToggleTask(task.id)}
                   />
                   <span className="task-title">{task.title}</span>
