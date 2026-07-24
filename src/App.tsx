@@ -1,5 +1,6 @@
 import { useState } from "react";
-import type { FormEvent } from "react";
+import type { SubmitEvent } from "react";
+import "./App.css";
 
 type Task = {
   id: string;
@@ -24,7 +25,7 @@ export default function App() {
   const [inputValue, setInputValue] = useState("");
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
 
-  function handleAddTask(event: FormEvent<HTMLFormElement>) {
+  function handleAddTask(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const title = inputValue.trim();
@@ -46,7 +47,9 @@ export default function App() {
   function handleToggleTask(targetId: string) {
     setTasks((currentTasks) =>
       currentTasks.map((task) =>
-        task.id === targetId ? { ...task, completed: !task.completed } : task,
+        task.id === targetId
+          ? { ...task, completed: !task.completed }
+          : task,
       ),
     );
   }
@@ -57,43 +60,85 @@ export default function App() {
     );
   }
 
+  const remainingCount = tasks.filter((task) => !task.completed).length;
+  const completedCount = tasks.length - remainingCount;
+
   return (
-    <main>
-      <h1>タスク管理</h1>
+    <main className="app-shell">
+      <section className="task-card" aria-labelledby="task-heading">
+        <header className="task-header">
+          <div>
+            <p className="eyebrow">REDUCER PRACTICE</p>
+            <h1 id="task-heading">今日のタスク</h1>
+            <p className="task-lead">今日やることを、一つずつ。</p>
+          </div>
 
-      <form onSubmit={handleAddTask}>
-        <label htmlFor="task-title">新しいタスク</label>
-        <input
-          id="task-title"
-          value={inputValue}
-          onChange={(event) => setInputValue(event.target.value)}
-        />
-        <button type="submit">追加</button>
-      </form>
+          <div className="task-summary" aria-label={`未完了 ${remainingCount}件`}>
+            <strong>{remainingCount}</strong>
+            <span>残り</span>
+          </div>
+        </header>
 
-      <ul>
-        {tasks.map((task) => (
-          <li key={task.id}>
-            <label>
-              <input
-                type="checkbox"
-                checked={task.completed}
-                onChange={() => handleToggleTask(task.id)}
-              />
-              <span
-                style={{
-                  textDecoration: task.completed ? "line-through" : "none",
-                }}
+        <form className="task-form" onSubmit={handleAddTask}>
+          <label className="sr-only" htmlFor="task-title">
+            新しいタスク
+          </label>
+          <input
+            className="task-input"
+            id="task-title"
+            value={inputValue}
+            onChange={(event) => setInputValue(event.target.value)}
+            placeholder="例：useReducerのactionを整理する"
+          />
+          <button className="add-button" type="submit">
+            追加する
+          </button>
+        </form>
+
+        <div className="list-heading">
+          <h2>タスク一覧</h2>
+          <span>{tasks.length} tasks</span>
+        </div>
+
+        {tasks.length > 0 ? (
+          <ul className="task-list">
+            {tasks.map((task) => (
+              <li
+                className={`task-item ${task.completed ? "is-completed" : ""}`}
+                key={task.id}
               >
-                {task.title}
-              </span>
-            </label>
-            <button type="button" onClick={() => handleDeleteTask(task.id)}>
-              削除
-            </button>
-          </li>
-        ))}
-      </ul>
+                <label className="task-main">
+                  <input
+                    className="task-checkbox"
+                    type="checkbox"
+                    checked={task.completed}
+                    onChange={() => handleToggleTask(task.id)}
+                  />
+                  <span className="task-title">{task.title}</span>
+                </label>
+                <button
+                  className="delete-button"
+                  type="button"
+                  onClick={() => handleDeleteTask(task.id)}
+                  aria-label={`${task.title}を削除`}
+                >
+                  削除
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="empty-state">タスクはありません。新しく追加してみましょう。</p>
+        )}
+
+        <footer className="task-footer">
+          <span>
+            <i className="status-dot" aria-hidden="true" />
+            完了 {completedCount}件
+          </span>
+          <span>全 {tasks.length}件</span>
+        </footer>
+      </section>
     </main>
   );
 }
