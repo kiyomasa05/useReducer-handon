@@ -8,6 +8,20 @@ type Task = {
   isCompleted: boolean;
 };
 
+type TaskAction =
+  | {
+      type: "ADD_TASK";
+      payload: { task: Task };
+    }
+  | {
+      type: "TOGGLE_TASK";
+      payload: { id: string };
+    }
+  | {
+      type: "DELETE_TASK";
+      payload: { id: string };
+    };
+
 const initialTasks: Task[] = [
   {
     id: "task-1",
